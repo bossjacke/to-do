@@ -10,6 +10,7 @@ function saveTasks() {
 // Load from localStorage
 function loadTasks() {
   const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
   tasks.forEach(task => {
     const li = document.createElement("li");
     li.textContent = task.text;
@@ -21,7 +22,7 @@ function loadTasks() {
     });
 
     const deleteBtn = document.createElement("button");
-    deleteBtn.textContent = "❌";
+    deleteBtn.textContent = "delete";
     deleteBtn.onclick = () => {
       li.remove();
       saveTasks();
@@ -31,6 +32,9 @@ function loadTasks() {
     document.getElementById("taskList").appendChild(li);
   });
 }
+
+
+
 
 function addTask() {
   const taskInput = document.getElementById("taskInput");
@@ -47,7 +51,7 @@ function addTask() {
   });
 
   const deleteBtn = document.createElement("button");
-  deleteBtn.textContent = "❌";
+  deleteBtn.textContent = "delete";
   deleteBtn.onclick = () => {
     li.remove();
     saveTasks();
