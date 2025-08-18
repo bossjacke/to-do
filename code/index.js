@@ -1,68 +1,98 @@
-// Save to localStorage
-function saveTasks() {
-  const tasks = Array.from(document.querySelectorAll("#taskList li")).map(li => ({
-    text: li.firstChild.textContent.trim(),
-    completed: li.classList.contains("completed")
-  }));
-  localStorage.setItem("tasks", JSON.stringify(tasks));
-}
-
-// Load from localStorage
-function loadTasks() {
-  const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-
-  tasks.forEach(task => {
-    const li = document.createElement("li");
-    li.textContent = task.text;
-    if (task.completed) li.classList.add("completed");
-
-    li.addEventListener("click", () => {
-      li.classList.toggle("completed");
-      saveTasks();
-    });
-
-    const deleteBtn = document.createElement("button");
-    deleteBtn.textContent = "delete";
-    deleteBtn.onclick = () => {
-      li.remove();
-      saveTasks();
-    };
-
-    li.appendChild(deleteBtn);
-    document.getElementById("taskList").appendChild(li);
-  });
-}
-
-
-
-
 function addTask() {
   const taskInput = document.getElementById("taskInput");
-  const taskText = taskInput.value.trim();
+  const prioritySelect = document.getElementById("fruit");
+  const taskList = document.getElementById("taskList");
 
-  if (taskText === "") return;
+  const taskText = taskInput.value.trim();
+  const priority = prioritySelect.value;
+
+  if (taskText === "") {
+    alert("Please enter a task!");
+    return;
+  }
 
   const li = document.createElement("li");
-  li.textContent = taskText;
+  li.className = getPriorityClass(priority);
 
-  li.addEventListener("click", () => {
-    li.classList.toggle("completed");
-    saveTasks();
-  });
+  const span = document.createElement("span");
+  span.textContent = `${taskText} (${getPriorityText(priority)})`;
 
+  // Edit button
+  const editBtn = document.createElement("button");
+  editBtn.textContent = "Edit";
+  editBtn.className = "edit-btn";
+  editBtn.onclick = () => editTask(span, li, editBtn);
+
+  // Delete button
   const deleteBtn = document.createElement("button");
-  deleteBtn.textContent = "delete";
-  deleteBtn.onclick = () => {
-    li.remove();
-    saveTasks();
-  };
+  deleteBtn.textContent = "Delete";
+  deleteBtn.className = "delete-btn";
+  deleteBtn.onclick = () => li.remove();
 
+  li.appendChild(span);
+  li.appendChild(editBtn);
   li.appendChild(deleteBtn);
 
-  document.getElementById("taskList").appendChild(li);
+  taskList.appendChild(li);
+
   taskInput.value = "";
-  saveTasks();
+  prioritySelect.selectedIndex = 0;
 }
 
-// Load tasks on page load
-window.onload = loadTasks;
+function editTask(span, li, editBtn) {
+  if (editBtn.textContent === "Edit") {
+    const textOnly = span.textContent.split(" (")[0]; // remove priority part
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = textOnly;
+    input.className = "edit-input";
+
+    li.insertBefore(input, span);
+    li.removeChild(span);
+    editBtn.textContent = "Save";
+  } else {
+    const input = li.querySelector(".edit-input");
+    const updatedText = input.value.trim();
+    if (updatedText === "") {
+      alert("Task can't be empty.");
+      return;
+    }
+
+    const priorityText = li.className.includes("low") ? "Low" :
+                         li.className.includes("medium") ? "Medium" :
+                         "High";
+
+    const newSpan = document.createElement("span");
+    newSpan.textContent = `${updatedText} (${priorityText})`;
+
+    li.insertBefore(newSpan, input);
+    li.removeChild(input);
+    editBtn.textContent = "Edit";
+  }
+}
+
+function getPriorityText(value) {
+  switch (value) {
+    case "apple":
+      return "Low";
+    case "banana":
+      return "Medium";
+    case "orange":
+      return "High";
+    default:
+      return "";
+  }
+}
+
+function getPriorityClass(value) {
+  switch (value) {
+    case "apple":
+      return "low-priority";
+    case "banana":
+      return "medium-priority";
+    case "orange":
+      return "high-priority";
+    default:
+      return "";
+  }
+}
